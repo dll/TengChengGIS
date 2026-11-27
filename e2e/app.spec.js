@@ -11,7 +11,7 @@ test.describe('TingChengGIS 首页', () => {
   });
 
   test('首页加载成功，显示地图容器', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'networkidle', timeout: 30000 });
+    await page.goto('./', { waitUntil: 'networkidle', timeout: 30000 });
     // 等待 JS 初始化完成
     await page.waitForTimeout(2000);
     // 标题包含亭城或 GIS（中英文均可）
@@ -23,7 +23,7 @@ test.describe('TingChengGIS 首页', () => {
   });
 
   test('topbar 包含登录按钮和核心操作按钮', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'networkidle', timeout: 30000 });
+    await page.goto('./', { waitUntil: 'networkidle', timeout: 30000 });
     await page.waitForTimeout(1500);
     // 登录按钮可能由 i18n 动态设置，用 id 兜底
     const loginBtn = page.locator('#btnLogin');
@@ -32,7 +32,7 @@ test.describe('TingChengGIS 首页', () => {
   });
 
   test('点击登录按钮弹出登录弹窗', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'networkidle', timeout: 30000 });
+    await page.goto('./', { waitUntil: 'networkidle', timeout: 30000 });
     await page.waitForTimeout(1500);
     await page.locator('#btnLogin').click();
     await expect(page.locator('#loginModal')).toBeVisible({ timeout: 5000 });
@@ -40,7 +40,7 @@ test.describe('TingChengGIS 首页', () => {
   });
 
   test('登录流程：使用管理员账号登录', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'networkidle', timeout: 30000 });
+    await page.goto('./', { waitUntil: 'networkidle', timeout: 30000 });
     await page.waitForTimeout(1500);
     await page.locator('#btnLogin').click();
     await page.fill('#loginUsername', '419116');
@@ -53,7 +53,7 @@ test.describe('TingChengGIS 首页', () => {
   });
 
   test('左面板可切换显示/隐藏', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'networkidle', timeout: 30000 });
+    await page.goto('./', { waitUntil: 'networkidle', timeout: 30000 });
     const ctrlPanel = page.locator('#ctrlPanel');
     await expect(ctrlPanel).toBeVisible({ timeout: 10000 });
     await page.getByTitle('显示/隐藏左面板').click();

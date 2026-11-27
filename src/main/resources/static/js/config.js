@@ -1,6 +1,21 @@
 (function(){ 'use strict';
 if (!window.TCG) window.TCG = {};
 
+// 上下文路径：war 部署在 Tomcat 子路径（如 /tingchenggis）时自动识别，根路径部署时为空串
+window.TCG.basePath = window.location.pathname.replace(/\/(?:index\.html|share\.html|api-test\.html)?$/, '');
+
+// 前端各模块统一以根路径（/xxx）发起请求，这里补全上下文路径，兼容两种部署方式
+(function () {
+    if (!window.fetch) return;
+    var rawFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+        if (typeof input === 'string' && input.charAt(0) === '/' && input.charAt(1) !== '/') {
+            input = window.TCG.basePath + input;
+        }
+        return rawFetch(input, init);
+    };
+})();
+
 window.TCG.lmap = null;
 window.TCG.viewer = null;
 window.TCG.is3D = false;

@@ -216,6 +216,19 @@ TingChengGIS/
    - H2数据库控制台: http://localhost:8092/h2-console
    - API端点示例: http://localhost:8092/thousand-pavilions/locations
 
+### 部署到外部 Tomcat
+项目采用 WAR 打包，可部署到 Tomcat 10.1+/11（Jakarta EE 10+）：
+
+```bash
+mvn clean package -DskipTests
+copy target\tingchenggis-1.0.5.war %CATALINA_HOME%\webapps\tingchenggis.war
+```
+
+- 访问地址：`http://localhost:8080/tingchenggis/`（上下文路径与 WAR 文件名一致）
+- 前端已自动识别上下文路径，无需修改接口地址；根路径部署同样适用
+- 健康检查：`http://localhost:8080/tingchenggis/actuator/health`
+- E2E 回归：`$env:BASE_URL='http://localhost:8080/tingchenggis'; npx playwright test`
+
 ## 特色功能展示
 
 ### AI文化讲解

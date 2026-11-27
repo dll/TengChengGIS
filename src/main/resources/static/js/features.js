@@ -262,12 +262,12 @@ async function doImport() {
 }
 
 function dlExport(fmt) {
-    window.open('/thousand-pavilions/export/'+fmt, '_blank');
+    window.open(TCG.basePath + '/thousand-pavilions/export/'+fmt, '_blank');
     toast('导出中...', 'info');
 }
 
 function dlTemplate(fmt) {
-    window.open('/thousand-pavilions/export/'+fmt+'-template', '_blank');
+    window.open(TCG.basePath + '/thousand-pavilions/export/'+fmt+'-template', '_blank');
     toast('模板下载中...', 'info');
 }
 
@@ -1084,7 +1084,10 @@ function loadTravelLogs() {
                 if (l.location) h += '<div style="color:#aaa;font-size:10px;margin:2px 0">📍 ' + escHtml(l.location) + '</div>';
                 if (l.author) h += '<div style="color:#888;font-size:10px">👤 ' + escHtml(l.author) + '</div>';
                 if (l.content) h += '<div style="color:#bbb;margin-top:4px;line-height:1.4">' + escHtml(l.content.substring(0, 200)) + (l.content.length > 200 ? '...' : '') + '</div>';
-                if (l.photoUrl) h += '<img src="' + l.photoUrl + '" style="max-width:120px;max-height:80px;border-radius:4px;margin-top:4px;cursor:pointer" onclick="window.open(\'' + l.photoUrl + '\')">';
+                if (l.photoUrl) {
+                    var pu = l.photoUrl.charAt(0) === '/' ? TCG.basePath + l.photoUrl : l.photoUrl;
+                    h += '<img src="' + pu + '" style="max-width:120px;max-height:80px;border-radius:4px;margin-top:4px;cursor:pointer" onclick="window.open(\'' + pu + '\')">';
+                }
                 h += '<div style="margin-top:4px;display:flex;gap:4px">';
                 h += '<button style="background:rgba(255,255,255,.08);color:#ccc;border:1px solid rgba(255,255,255,.15);border-radius:3px;padding:2px 8px;cursor:pointer;font-size:10px" onclick="showTravelLogForm(' + l.id + ')">编辑</button>';
                 h += '<button style="background:rgba(231,76,60,.15);color:#e74c3c;border:1px solid rgba(231,76,60,.2);border-radius:3px;padding:2px 8px;cursor:pointer;font-size:10px" onclick="deleteTravelLog(' + l.id + ')">删除</button>';

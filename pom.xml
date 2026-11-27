@@ -11,6 +11,8 @@
     <groupId>com.tingchenggis</groupId>
     <artifactId>tingchenggis</artifactId>
     <version>1.0.5</version>
+    <!-- WAR 打包：既可 java -jar 运行，也可部署到外部 Tomcat -->
+    <packaging>war</packaging>
     <name>TingChengGIS</name>
     <description>滁州亭城GIS项目 - 结合醉翁亭记文化与现代GIS技术</description>
     <properties>
@@ -24,6 +26,13 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- 外部 Tomcat 部署时排除内嵌 Tomcat（provided 仅在编译/测试期可用） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-tomcat</artifactId>
+            <scope>provided</scope>
         </dependency>
 
         <!-- Spring Boot Starter Data JPA -->

@@ -46,7 +46,7 @@
 <div id="status" style="background:rgba(255,255,255,.05);color:#a4bfef">正在加载...</div>
 <div id="map"></div>
 <div id="route-list" style="margin-top:8px"></div>
-<a href="/" style="display:inline-block;margin-top:12px;color:#a4bfef;text-decoration:none;font-size:13px">&larr; 返回主系统</a>
+<a id="backLink" href="index.html" style="display:inline-block;margin-top:12px;color:#a4bfef;text-decoration:none;font-size:13px">&larr; 返回主系统</a>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -61,6 +61,8 @@
     }
 
     var map, gaodeLayer, osmLayer, activeProvider = 'gaode';
+    // 上下文路径：兼容 war 部署在 Tomcat 子路径（如 /tingchenggis）
+    var BASE = window.location.pathname.replace(/\/(?:index\.html|share\.html)?$/, '');
     var params = new URLSearchParams(window.location.search), idsParam = params.get('ids');
     var statusEl = document.getElementById('status'), listEl = document.getElementById('route-list');
     var toggleGaode = document.getElementById('toggleGaode');
@@ -121,7 +123,7 @@
         if (ids.length<2) { statusEl.textContent='至少需要 2 个亭子 ID'; statusEl.style.background='rgba(255,200,0,.1)'; statusEl.style.color='#f39c12'; return; }
 
         try {
-            var resp = await fetch('/thousand-pavilions/locations'), all = await resp.json();
+            var resp = await fetch(BASE + '/thousand-pavilions/locations'), all = await resp.json();
             var selected = ids.map(function(id){return all.find(function(p){return p.id===id})}).filter(Boolean);
             if (selected.length<2) { statusEl.textContent='无法找到足够的亭子数据'; statusEl.style.background='rgba(255,0,0,.1)'; statusEl.style.color='#e74c3c'; return; }
 

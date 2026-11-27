@@ -16,7 +16,18 @@
 | **release** | ubuntu-latest | 创建 GitHub Release（附件 3 种格式） |
 | **deploy** | ubuntu-latest | SSH 远程部署（需配置 Secrets） |
 
+### Tomcat 部署（本地）
+- 打包方式改为 `war`，`spring-boot-starter-tomcat` 设为 `provided`
+- 主类继承 `SpringBootServletInitializer`，支持容器启动
+- 部署位置：`E:\2025-2026\GitAIOps\tomcat\webapps\tingchenggis.war`（Tomcat 11 服务，自动热部署）
+- 访问地址：`http://localhost:8080/tingchenggis/`（ROOT 已被其他应用占用，使用子路径）
+- 前端 `config.js` 自动识别上下文路径（`TCG.basePath` + fetch 包装），JAR 根路径部署同样兼容
+- 已修复外部 Tomcat 下的两个问题：未登录自动调用管理员路网接口导致 401 弹窗；上传文件相对路径落到容器临时目录
+- 验证结果：350 项后端单测通过、5 项 Playwright E2E 通过、核心 API/导出/上传回读 200
+
 ### Bug 修复
+- `FileUploadController` — 上传目录改为 `user.dir` 绝对路径，读取时去除上下文路径
+- `core.js loadTransportRoutes` — 仅管理员自动初始化路网，避免匿名 401 弹窗
 - `RoutePlanController.java:76` — GIF 路径改为 `System.getProperty("user.dir")` 绝对路径
 - `ThousandPavilionsController.getPavilionMultimedia` — `ClassPathResource.exists()` 过滤缺失 SVG
 - `GlobalExceptionHandler` — 增加 `NoResourceFoundException` → 404
@@ -47,6 +58,10 @@
 
 ## 关键文件索引
 - `.github/workflows/ci.yml` — CI/CD 流水线定义
+- `pom.xml` — WAR 打包 + 外部 Tomcat 依赖配置
+- `src/main/java/com/tingchenggis/tingcheng/TingChengGISTingChengApplication.java` — 启动类（JAR/WAR 双模式）
+- `src/main/resources/static/js/config.js` — 上下文路径识别 + fetch 统一前缀
+- `playwright.config.js` — `BASE_URL` 可配置，支持 Tomcat 子路径回归
 - `deploy/Start-TingChengGIS.bat` — Windows 启动脚本
 - `deploy/README.txt` — 部署说明
 - `src/main/resources/static/js/features.js` — TSP 动画 / GIF 导出 / 前端核心

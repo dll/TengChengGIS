@@ -145,7 +145,13 @@ function clearRouteLayers() {
 async function loadTransportRoutes() {
     try {
         var resp = await fetch('/transport-routes'), result = await resp.json();
-        if (!result.success||!result.data||result.data.length===0) { if (!routesInitializing) initRoutes(); return; }
+        if (!result.success||!result.data||result.data.length===0) {
+            // 路网构建属于管理员操作：未登录时不要自动调用，避免 401 触发登录弹窗
+            var u = null;
+            try { u = JSON.parse(localStorage.getItem('tingcheng_user') || 'null'); } catch(e) {}
+            if (!routesInitializing && u && u.role === 'ADMIN') initRoutes();
+            return;
+        }
         var routes = result.data;
         clearRouteLayers();
 

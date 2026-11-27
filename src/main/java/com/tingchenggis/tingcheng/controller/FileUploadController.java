@@ -20,17 +20,19 @@ import java.util.UUID;
 public class FileUploadController {
 
     private static final Logger logger = LoggerFactory.getLogger(FileUploadController.class);
-    private static final Path UPLOAD_DIR = Paths.get("data", "uploads");
+    // 使用绝对路径，避免外部 Tomcat 部署时相对路径被解析到容器临时目录
+    private static final Path UPLOAD_DIR = Paths.get(System.getProperty("user.dir"), "data", "uploads");
 
     @PostMapping("/photo")
     public ResponseEntity<Map<String, Object>> uploadPhoto(@RequestParam("file") MultipartFile file) {
         try {
-            Files.createDirectories(UPLOAD_DIR);
             String ext = getExtension(file.getOriginalFilename());
             String filename = LocalDate.now() + "/" + UUID.randomUUID() + ext;
-            Path target = UPLOAD_DIR.resolve(filename);
+            Path target = UPLOAD_DIR.resolve(filename).toAbsolutePath();
             Files.createDirectories(target.getParent());
-            file.transferTo(target.toFile());
+            try (java.io.InputStream in = file.getInputStream()) {
+                Files.copy(in, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
             String url = "/api/upload/file/" + filename.replace("\\", "/");
             logger.info("Photo uploaded: {}", url);
             return ResponseEntity.ok(Map.of("success", true, "url", url));
@@ -43,7 +45,9 @@ public class FileUploadController {
     @GetMapping("/file/**")
     public ResponseEntity<?> getFile(jakarta.servlet.http.HttpServletRequest request) {
         try {
-            String path = request.getRequestURI().substring("/api/upload/file/".length());
+            // 去掉上下文路径（war 部署在 /tingchenggis 等子路径时 requestURI 会带前缀）
+            String prefix = request.getContextPath() + "/api/upload/file/";
+            String path = request.getRequestURI().substring(prefix.length());
             Path file = UPLOAD_DIR.resolve(path).normalize();
             if (!file.startsWith(UPLOAD_DIR.normalize())) {
                 return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Invalid path"));
