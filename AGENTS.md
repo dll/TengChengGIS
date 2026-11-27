@@ -25,6 +25,12 @@
 - 已修复外部 Tomcat 下的两个问题：未登录自动调用管理员路网接口导致 401 弹窗；上传文件相对路径落到容器临时目录
 - 验证结果：350 项后端单测通过、5 项 Playwright E2E 通过、核心 API/导出/上传回读 200
 
+### 手机访问（UU 远程端口映射）
+- 手册：`docs/手机访问操作手册.md`，截图目录 `docs/images/uu-mobile/`
+- 方案：手机 UU 远程 App → 设备 CZLDL → 端口映射（TCGIS / 本地 18080 / 目标 127.0.0.1:8080）→ 手机浏览器 `http://127.0.0.1:18080/tingchenggis/`
+- 备选：同一 Wi-Fi 直连 `http://192.168.1.104:8080/tingchenggis/`（需放行 8080 入站）
+- 待回填：手机端 6 张截图（手册第八章清单）
+
 ### Bug 修复
 - `FileUploadController` — 上传目录改为 `user.dir` 绝对路径，读取时去除上下文路径
 - `core.js loadTransportRoutes` — 仅管理员自动初始化路网，避免匿名 401 弹窗
