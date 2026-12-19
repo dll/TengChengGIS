@@ -2,6 +2,7 @@ package com.tingchenggis.tingcheng.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -18,6 +19,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +29,15 @@ import java.io.IOException;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
+
+    /**
+     * CORS 允许来源（Spring allowedOriginPatterns 语法，逗号分隔，可用环境变量覆盖）。
+     * 部署在 Caddy/Nginx 反向代理之后时，后端看到的 scheme/host/port 与浏览器 Origin 不同，
+     * Spring 会把同源请求（浏览器 POST 必带 Origin 头）误判为跨域；若来源不在白名单，
+     * 直接返回 403 "Invalid CORS request"。因此生产域名必须列入白名单。
+     */
+    @Value("${tingcheng.cors.allowed-origin-patterns:http://localhost:*,http://127.0.0.1:*,http://*.localhost:*,https://tcgis.ccit-agent.cn,http://tcgis.ccit-agent.cn,https://*.ccit-agent.cn,http://*.ccit-agent.cn}")
+    private String allowedOriginPatterns;
 
     private final JwtUtil jwtUtil;
     private final ObjectMapper objectMapper;
@@ -126,12 +137,11 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        // 教学项目：默认放开常见本地源；生产部署可通过配置覆盖
-        config.setAllowedOriginPatterns(List.of(
-            "http://localhost:*",
-            "http://127.0.0.1:*",
-            "http://*.localhost:*"
-        ));
+        // 线上域名 + 本机开发地址；生产部署可通过 tingcheng.cors.allowed-origin-patterns 覆盖
+        config.setAllowedOriginPatterns(Arrays.stream(allowedOriginPatterns.split(","))
+            .map(String::trim)
+            .filter(s -> !s.isEmpty())
+            .toList());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "X-Requested-With"));
         config.setExposedHeaders(List.of("Authorization", "Content-Disposition"));

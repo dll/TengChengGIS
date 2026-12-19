@@ -1,5 +1,8 @@
 server:
   port: 8092
+  # 反向代理（Caddy/Nginx）之后：识别 X-Forwarded-Proto/Host/Port，
+  # 避免后端误把浏览器同源请求（带 Origin 头）判定为跨域
+  forward-headers-strategy: framework
   servlet:
     context-path:
     encoding:
@@ -98,6 +101,11 @@ logging:
 
 # 自定义亭城GIS配置
 tingcheng:
+  # CORS 允许来源（逗号分隔，Spring allowedOriginPatterns 语法）
+  # 生产域名经 Caddy 反代后必须列入，否则 browser POST（带 Origin 头）会被判定为
+  # 跨域请求并返回 403 "Invalid CORS request"（前端表现为登录报跨域错误）
+  cors:
+    allowed-origin-patterns: "http://localhost:*,http://127.0.0.1:*,http://*.localhost:*,https://tcgis.ccit-agent.cn,http://tcgis.ccit-agent.cn,https://*.ccit-agent.cn,http://*.ccit-agent.cn"
   # 滁州地区坐标范围
   chuzhou-bounds:
     min-lat: 31.8
