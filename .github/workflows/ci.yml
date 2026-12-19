@@ -61,7 +61,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tingchenggis-jar
-          path: target/*.jar
+          path: target/*.war
           retention-days: 7
 
   # ──────────────────────────────────────────────────────────────────────────
@@ -125,7 +125,7 @@ jobs:
 
       - name: Rename JAR to canonical name
         run: |
-          mv deploy/*.jar deploy/tingchenggis.jar
+          mv deploy/*.war deploy/tingchenggis.jar
           chmod +x deploy/*.bat
           echo "${{ github.sha }}" > deploy/VERSION
 
@@ -193,7 +193,7 @@ jobs:
 
       - name: Rename JAR and prepare staging
         run: |
-          Move-Item -Path staging\*.jar -Destination staging\tingchenggis.jar -Force
+          Move-Item -Path staging\*.war -Destination staging\tingchenggis.jar -Force
           Copy-Item -Path deploy\application-demo.yml -Destination staging\application-demo.yml
           New-Item -ItemType Directory -Path staging\data -Force | Out-Null
           New-Item -ItemType Directory -Path staging\logs -Force | Out-Null
@@ -215,16 +215,19 @@ jobs:
       - name: Create custom jpackage cfg (with $APPDIR paths)
         run: |
           New-Item -ItemType Directory -Path resource -Force | Out-Null
-          @'
-[Application]
-app.mainjar=$APPDIR\tingchenggis.jar
-
-[JavaOptions]
-java-options=-Djpackage.app-version=1.0.5
-java-options=-Dfile.encoding=UTF-8
-java-options=-Xmx1024m
-java-options=-Dspring.config.additional-location=file:$APPDIR/application-demo.yml
-'@ | Set-Content -Path resource\TingChengGIS.cfg -Encoding UTF8
+          # 注意：不能用 PowerShell here-string（单引号@ ... @）—— YAML 块标量要求
+          # 内容行统一缩进，而 here-string 结束符必须顶格，混用会让 ci.yml 整个 YAML 解析失败
+          $cfg = @(
+            '[Application]',
+            'app.mainjar=$APPDIR\tingchenggis.jar',
+            '',
+            '[JavaOptions]',
+            'java-options=-Djpackage.app-version=1.0.5',
+            'java-options=-Dfile.encoding=UTF-8',
+            'java-options=-Xmx1024m',
+            'java-options=-Dspring.config.additional-location=file:$APPDIR/application-demo.yml'
+          )
+          $cfg | Set-Content -Path resource\TingChengGIS.cfg -Encoding UTF8
           Write-Output "Custom cfg created:"
           Get-Content resource\TingChengGIS.cfg
 
